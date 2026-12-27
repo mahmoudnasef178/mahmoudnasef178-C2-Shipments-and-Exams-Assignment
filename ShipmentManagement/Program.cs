@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Text;
+using System.Globalization;
 
 class Program
 {
@@ -215,6 +216,85 @@ class Program
             {
                 Console.WriteLine("Unknown category.");
             }
+        }
+
+        // Task 04 - Registration Date and Time
+        string timeZoneId = "";
+
+        if (origin == "Berlin")
+        {
+            timeZoneId = "Europe/Berlin";
+        }
+        else if (origin == "Cairo")
+        {
+            timeZoneId = "Africa/Cairo";
+        }
+        else if (origin == "Dubai")
+        {
+            timeZoneId = "Asia/Dubai";
+        }
+
+        TimeZoneInfo timeZone =
+            TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+
+        DateTime registrationDateTime = DateTime.MinValue;
+        isValid = false;
+
+        while (!isValid)
+        {
+            Console.Write("Registration date (yyyy-MM-dd): ");
+            string? dateInput = Console.ReadLine();
+
+            Console.Write("Registration time (HH:mm): ");
+            string? timeInput = Console.ReadLine();
+
+            if (dateInput != null)
+            {
+                dateInput = dateInput.Trim();
+            }
+
+            if (timeInput != null)
+            {
+                timeInput = timeInput.Trim();
+            }
+
+            bool validDate = DateTime.TryParseExact(
+                dateInput,
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out DateTime registrationDate);
+
+            bool validTime = DateTime.TryParseExact(
+                timeInput,
+                "HH:mm",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out DateTime registrationTime);
+
+            if (!validDate || !validTime)
+            {
+                Console.WriteLine("Invalid date or time.");
+                continue;
+            }
+
+            DateTime localDateTime =
+                registrationDate.Date.Add(registrationTime.TimeOfDay);
+
+            if (timeZone.IsInvalidTime(localDateTime))
+            {
+                Console.WriteLine("This time does not exist. Enter another time.");
+                continue;
+            }
+
+            if (timeZone.IsAmbiguousTime(localDateTime))
+            {
+                Console.WriteLine("This time happens twice. Enter another time.");
+                continue;
+            }
+
+            registrationDateTime = localDateTime;
+            isValid = true;
         }
     }
 }
