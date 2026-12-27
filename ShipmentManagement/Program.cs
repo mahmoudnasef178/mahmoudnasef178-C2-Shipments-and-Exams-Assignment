@@ -296,5 +296,121 @@ class Program
             registrationDateTime = localDateTime;
             isValid = true;
         }
+        
+        // Task 05 - Dispatch Time Calculation
+TimeSpan openingTime = TimeSpan.Zero;
+TimeSpan cutoffTime = TimeSpan.Zero;
+
+if (origin == "Berlin")
+{
+    openingTime = new TimeSpan(8, 0, 0);
+    cutoffTime = new TimeSpan(15, 0, 0);
+}
+else if (origin == "Cairo")
+{
+    openingTime = new TimeSpan(9, 0, 0);
+    cutoffTime = new TimeSpan(14, 0, 0);
+}
+else if (origin == "Dubai")
+{
+    openingTime = new TimeSpan(8, 0, 0);
+    cutoffTime = new TimeSpan(16, 0, 0);
+}
+
+bool isWorkingDay = false;
+
+if (origin == "Berlin")
+{
+    isWorkingDay =
+        registrationDateTime.DayOfWeek != DayOfWeek.Saturday &&
+        registrationDateTime.DayOfWeek != DayOfWeek.Sunday;
+}
+else if (origin == "Cairo")
+{
+    isWorkingDay =
+        registrationDateTime.DayOfWeek != DayOfWeek.Friday &&
+        registrationDateTime.DayOfWeek != DayOfWeek.Saturday;
+}
+else if (origin == "Dubai")
+{
+    isWorkingDay =
+        registrationDateTime.DayOfWeek != DayOfWeek.Sunday;
+}
+
+DateTime dispatchDateTime = registrationDateTime;
+
+if (!isWorkingDay ||
+    registrationDateTime.TimeOfDay > cutoffTime)
+{
+    DateTime nextDate = registrationDateTime.Date.AddDays(1);
+    bool foundWorkingDay = false;
+
+    while (!foundWorkingDay)
+    {
+        if (origin == "Berlin")
+        {
+            foundWorkingDay =
+                nextDate.DayOfWeek != DayOfWeek.Saturday &&
+                nextDate.DayOfWeek != DayOfWeek.Sunday;
+        }
+        else if (origin == "Cairo")
+        {
+            foundWorkingDay =
+                nextDate.DayOfWeek != DayOfWeek.Friday &&
+                nextDate.DayOfWeek != DayOfWeek.Saturday;
+        }
+        else if (origin == "Dubai")
+        {
+            foundWorkingDay =
+                nextDate.DayOfWeek != DayOfWeek.Sunday;
+        }
+
+        if (foundWorkingDay)
+        {
+            dispatchDateTime = nextDate.Add(openingTime);
+        }
+        else
+        {
+            nextDate = nextDate.AddDays(1);
+        }
     }
+}
+else if (registrationDateTime.TimeOfDay < openingTime)
+{
+    dispatchDateTime =
+        registrationDateTime.Date.Add(openingTime);
+}
+
+// Destination Time Zone
+string destinationTimeZoneId = "";
+
+if (destination == "Berlin")
+{
+    destinationTimeZoneId = "Europe/Berlin";
+}
+else if (destination == "Cairo")
+{
+    destinationTimeZoneId = "Africa/Cairo";
+}
+else if (destination == "Dubai")
+{
+    destinationTimeZoneId = "Asia/Dubai";
+}
+
+TimeZoneInfo destinationTimeZone =
+    TimeZoneInfo.FindSystemTimeZoneById(destinationTimeZoneId);
+
+// Convert Dispatch Time
+DateTime dispatchUtc =
+    TimeZoneInfo.ConvertTimeToUtc(dispatchDateTime, timeZone);
+
+DateTime destinationDispatchDateTime =
+    TimeZoneInfo.ConvertTimeFromUtc(dispatchUtc, destinationTimeZone);
+
+Console.WriteLine();
+Console.WriteLine("Dispatch Time (Origin): " + dispatchDateTime);
+Console.WriteLine("Dispatch Time (UTC): " + dispatchUtc);
+Console.WriteLine("Dispatch Time (Destination): " + destinationDispatchDateTime);
+    }
+    
 }
