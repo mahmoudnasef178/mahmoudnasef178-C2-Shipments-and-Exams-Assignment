@@ -104,5 +104,117 @@ class Program
                 Console.WriteLine("Invalid name. Use letters and spaces only.");
             }
         }
+
+        // Task 03 - Origin, Destination and Category
+        string origin = "";
+        isValid = false;
+
+        while (!isValid)
+        {
+            Console.Write("Origin: ");
+
+            string? input = Console.ReadLine();
+
+            if (input != null)
+            {
+                input = input.Trim().ToLower();
+            }
+
+            if (input == "berlin")
+            {
+                origin = "Berlin";
+                isValid = true;
+            }
+            else if (input == "cairo")
+            {
+                origin = "Cairo";
+                isValid = true;
+            }
+            else if (input == "dubai")
+            {
+                origin = "Dubai";
+                isValid = true;
+            }
+            else
+            {
+                Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+            }
+        }
+
+        string destination = "";
+        isValid = false;
+
+        while (!isValid)
+        {
+            Console.Write("Destination: ");
+
+            string? input = Console.ReadLine();
+
+            if (input != null)
+            {
+                input = input.Trim().ToLower();
+            }
+
+            if (input == "berlin")
+            {
+                destination = "Berlin";
+                isValid = true;
+            }
+            else if (input == "cairo")
+            {
+                destination = "Cairo";
+                isValid = true;
+            }
+            else if (input == "dubai")
+            {
+                destination = "Dubai";
+                isValid = true;
+            }
+            else
+            {
+                Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+            }
+
+            if (isValid && destination == origin)
+            {
+                Console.WriteLine("Destination must be different from origin.");
+                isValid = false;
+            }
+        }
+
+        string category = "";
+        isValid = false;
+
+        while (!isValid)
+        {
+            Console.Write("Category: ");
+
+            string? input = Console.ReadLine();
+
+            if (input != null)
+            {
+                input = input.Trim().ToLower();
+            }
+
+            if (input == "express")
+            {
+                category = "Express";
+                isValid = true;
+            }
+            else if (input == "standard")
+            {
+                category = "Standard";
+                isValid = true;
+            }
+            else if (input == "heavy cargo")
+            {
+                category = "Heavy Cargo";
+                isValid = true;
+            }
+            else
+            {
+                Console.WriteLine("Unknown category.");
+            }
+        }
     }
 }
