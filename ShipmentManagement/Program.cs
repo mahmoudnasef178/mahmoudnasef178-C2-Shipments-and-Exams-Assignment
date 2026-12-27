@@ -411,6 +411,74 @@ Console.WriteLine();
 Console.WriteLine("Dispatch Time (Origin): " + dispatchDateTime);
 Console.WriteLine("Dispatch Time (UTC): " + dispatchUtc);
 Console.WriteLine("Dispatch Time (Destination): " + destinationDispatchDateTime);
+
+// Task 06 - Delivery Deadline Calculation
+TimeSpan closingTime = TimeSpan.Zero;
+
+if (destination == "Berlin")
+{
+    closingTime = new TimeSpan(17, 0, 0);
+}
+else if (destination == "Cairo")
+{
+    closingTime = new TimeSpan(16, 0, 0);
+}
+else if (destination == "Dubai")
+{
+    closingTime = new TimeSpan(18, 0, 0);
+}
+
+int deliveryDays = 0;
+
+if (category == "Express")
+{
+    deliveryDays = 1;
+}
+else if (category == "Standard")
+{
+    deliveryDays = 3;
+}
+else if (category == "Heavy Cargo")
+{
+    deliveryDays = 5;
+}
+
+DateTime deadlineDate = destinationDispatchDateTime.Date;
+int countedDays = 0;
+
+while (countedDays < deliveryDays)
+{
+    deadlineDate = deadlineDate.AddDays(1);
+
+    bool destinationWorkingDay = false;
+
+    if (destination == "Berlin")
+    {
+        destinationWorkingDay =
+            deadlineDate.DayOfWeek != DayOfWeek.Saturday &&
+            deadlineDate.DayOfWeek != DayOfWeek.Sunday;
+    }
+    else if (destination == "Cairo")
+    {
+        destinationWorkingDay =
+            deadlineDate.DayOfWeek != DayOfWeek.Friday &&
+            deadlineDate.DayOfWeek != DayOfWeek.Saturday;
+    }
+    else if (destination == "Dubai")
+    {
+        destinationWorkingDay =
+            deadlineDate.DayOfWeek != DayOfWeek.Sunday;
+    }
+
+    if (destinationWorkingDay)
+    {
+        countedDays++;
+    }
+}
+
+DateTime deadlineDateTime = deadlineDate.Add(closingTime);
+
+Console.WriteLine("Deadline (Destination): " + deadlineDateTime);
     }
     
 }
