@@ -633,6 +633,75 @@ else
 
 Console.WriteLine("Status: " + status);
 
+
+// Task 08 - Shipment Report
+
+StringBuilder report = new StringBuilder();
+
+report.AppendLine("========================================");
+report.AppendLine("             SHIPMENT REPORT");
+report.AppendLine("========================================");
+
+report.AppendLine("Reference".PadRight(17) + ": " + reference);
+report.AppendLine("Customer".PadRight(17) + ": " + customerName);
+report.AppendLine("Route".PadRight(17) + ": " + origin + " to " + destination);
+report.AppendLine("Category".PadRight(17) + ": " + category);
+
+report.AppendLine(
+    "Registered".PadRight(17) + ": " +
+    registrationDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) +
+    " (" + origin + ")");
+
+report.AppendLine(
+    "Dispatch".PadRight(17) + ": " +
+    dispatchDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) +
+    " (" + origin + ")");
+
+report.AppendLine(
+    "Dispatch UTC".PadRight(17) + ": " +
+    dispatchUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) +
+    " UTC");
+
+report.AppendLine(
+    "Destination Time".PadRight(17) + ": " +
+    destinationDispatchDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) +
+    " (" + destination + ")");
+
+report.AppendLine(
+    "Deadline".PadRight(17) + ": " +
+    deadlineDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) +
+    " (" + destination + ")");
+
+if (isDelivered)
+{
+    report.AppendLine(
+        "Delivered".PadRight(17) + ": " +
+        deliveryDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) +
+        " (" + destination + ")");
+
+    string dayText = tripDays == 1 ? " day" : " days";
+    string hourText = tripHours == 1 ? " hour" : " hours";
+    string minuteText = tripMinutes == 1 ? " minute" : " minutes";
+
+    report.AppendLine(
+        "Trip Time".PadRight(17) + ": " +
+        tripDays + dayText + ", " +
+        tripHours + hourText + ", " +
+        tripMinutes + minuteText);
+}
+else
+{
+    report.AppendLine(
+        "Delivered".PadRight(17) + ": not delivered yet");
+}
+
+report.AppendLine("Status".PadRight(17) + ": " + status);
+report.AppendLine("========================================");
+
+Console.WriteLine();
+Console.WriteLine(report.ToString());
+
+
     }
     
 }
