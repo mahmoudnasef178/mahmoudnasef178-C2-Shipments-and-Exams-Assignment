@@ -479,6 +479,160 @@ while (countedDays < deliveryDays)
 DateTime deadlineDateTime = deadlineDate.Add(closingTime);
 
 Console.WriteLine("Deadline (Destination): " + deadlineDateTime);
+
+
+// Task 07 - Shipment Tracking
+
+bool isDelivered = false;
+isValid = false;
+
+while (!isValid)
+{
+    Console.Write("Was the shipment delivered? (Yes/No): ");
+
+    string? input = Console.ReadLine();
+
+    if (input != null)
+    {
+        input = input.Trim().ToLower();
+    }
+
+    if (input == "yes")
+    {
+        isDelivered = true;
+        isValid = true;
+    }
+    else if (input == "no")
+    {
+        isDelivered = false;
+        isValid = true;
+    }
+}
+
+DateTime deliveryDateTime = DateTime.MinValue;
+DateTime deliveryUtc = DateTime.MinValue;
+
+int tripDays = 0;
+int tripHours = 0;
+int tripMinutes = 0;
+
+string status = "";
+
+DateTime currentUtc =
+    new DateTime(2026, 12, 24, 15, 0, 0, DateTimeKind.Utc);
+
+if (isDelivered)
+{
+    isValid = false;
+
+    while (!isValid)
+    {
+        Console.Write("Delivery date (yyyy-MM-dd): ");
+        string? dateInput = Console.ReadLine();
+
+        Console.Write("Delivery time (HH:mm): ");
+        string? timeInput = Console.ReadLine();
+
+        if (dateInput != null)
+        {
+            dateInput = dateInput.Trim();
+        }
+
+        if (timeInput != null)
+        {
+            timeInput = timeInput.Trim();
+        }
+
+        bool validDate = DateTime.TryParseExact(
+            dateInput,
+            "yyyy-MM-dd",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out DateTime deliveryDate);
+
+        bool validTime = DateTime.TryParseExact(
+            timeInput,
+            "HH:mm",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out DateTime deliveryTime);
+
+        if (!validDate || !validTime)
+        {
+            Console.WriteLine("Invalid date or time.");
+            continue;
+        }
+
+        DateTime localDeliveryDateTime =
+            deliveryDate.Date.Add(deliveryTime.TimeOfDay);
+
+        if (destinationTimeZone.IsInvalidTime(localDeliveryDateTime) ||
+            destinationTimeZone.IsAmbiguousTime(localDeliveryDateTime))
+        {
+            Console.WriteLine("Invalid date or time.");
+            continue;
+        }
+
+        DateTime convertedDeliveryUtc =
+            TimeZoneInfo.ConvertTimeToUtc(
+                localDeliveryDateTime,
+                destinationTimeZone);
+
+        if (convertedDeliveryUtc < dispatchUtc ||
+            convertedDeliveryUtc > currentUtc)
+        {
+            Console.WriteLine("Delivery time is not possible.");
+            continue;
+        }
+
+        deliveryDateTime = localDeliveryDateTime;
+        deliveryUtc = convertedDeliveryUtc;
+        isValid = true;
+    }
+
+    TimeSpan tripTime = deliveryUtc - dispatchUtc;
+
+    tripDays = (int)tripTime.TotalDays;
+    tripHours = tripTime.Hours;
+    tripMinutes = tripTime.Minutes;
+
+    DateTime deadlineUtc =
+        TimeZoneInfo.ConvertTimeToUtc(
+            deadlineDateTime,
+            destinationTimeZone);
+
+    if (deliveryUtc <= deadlineUtc)
+    {
+        status = "Delivered on Time";
+    }
+    else
+    {
+        status = "Delivered Late";
+    }
+}
+else
+{
+    DateTime deadlineUtc =
+        TimeZoneInfo.ConvertTimeToUtc(
+            deadlineDateTime,
+            destinationTimeZone);
+
+    if (dispatchUtc > currentUtc)
+    {
+        status = "Scheduled";
+    }
+    else if (currentUtc <= deadlineUtc)
+    {
+        status = "In Transit";
+    }
+    else
+    {
+        status = "Overdue";
+    }
+}
+
+Console.WriteLine("Status: " + status);
+
     }
     
 }
