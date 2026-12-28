@@ -27,10 +27,10 @@ class Program
         while (true)
         {
             Console.Write("Exam date in Germany (yyyy-MM-dd): ");
-            string examDate = Console.ReadLine()!;
+            string examDate = Console.ReadLine()!.Trim();
 
             Console.Write("Exam time in Germany (HH:mm): ");
-            string examTime = Console.ReadLine()!;
+            string examTime = Console.ReadLine()!.Trim();
 
             if (!DateTime.TryParseExact(
                     examDate + " " + examTime,
@@ -121,34 +121,47 @@ class Program
             string enteredName = Console.ReadLine()!.Trim();
 
             bool isValidName = true;
+            bool inWord = false;
+            int wordCount = 0;
+
+            StringBuilder nameBuilder = new StringBuilder();
 
             foreach (char character in enteredName)
             {
-                if (!char.IsLetter(character) && character != ' ')
+                if (char.IsLetter(character))
+                {
+                    if (!inWord)
+                    {
+                        wordCount++;
+                        nameBuilder.Append(char.ToUpperInvariant(character));
+                    }
+                    else
+                    {
+                        nameBuilder.Append(char.ToLowerInvariant(character));
+                    }
+
+                    inWord = true;
+                }
+                else if (character == ' ')
+                {
+                    if (inWord)
+                    {
+                        nameBuilder.Append(' ');
+                        inWord = false;
+                    }
+                }
+                else
                 {
                     isValidName = false;
                     break;
                 }
             }
 
-            string[] nameParts = enteredName.Split(
-                ' ', StringSplitOptions.RemoveEmptyEntries);
-
-            if (!isValidName || nameParts.Length < 2)
+            if (!isValidName || wordCount < 2)
             {
-                Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+                Console.WriteLine(
+                    "Invalid name. Enter first and last name, letters only.");
                 continue;
-            }
-
-            StringBuilder nameBuilder = new StringBuilder();
-
-            foreach (string word in nameParts)
-            {
-                if (nameBuilder.Length > 0)
-                    nameBuilder.Append(' ');
-
-                nameBuilder.Append(char.ToUpperInvariant(word[0]));
-                nameBuilder.Append(word.Substring(1).ToLowerInvariant());
             }
 
             candidateName = nameBuilder.ToString();
@@ -385,6 +398,52 @@ class Program
 
                     break;
                 }
+
+
+                // Task 15 - Mark answers and calculate score
+
+                int correctAnswers = 0;
+
+                StringBuilder markingBuilder = new StringBuilder();
+
+                for (int i = 0; i < answerKey.Length; i++)
+                {
+                    if (candidateAnswers[i] == '-')
+                    {
+                        markingBuilder.Append('-');
+                    }
+                    else if (candidateAnswers[i] == answerKey[i])
+                    {
+                        markingBuilder.Append('+');
+                        correctAnswers++;
+                    }
+                    else
+                    {
+                        markingBuilder.Append('x');
+                    }
+                }
+
+                string marking = markingBuilder.ToString();
+
+                decimal score =
+                    (decimal)correctAnswers / answerKey.Length * 100;
+
+                string grade;
+
+                if (score >= 90)
+                    grade = "Excellent";
+                else if (score >= 80)
+                    grade = "Very Good";
+                else if (score >= 70)
+                    grade = "Good";
+                else if (score >= 60)
+                    grade = "Pass";
+                else
+                    grade = "Fail";
+
+                Console.WriteLine($"Marking: {marking}");
+                Console.WriteLine($"Score: {score:F2}%");
+                Console.WriteLine($"Grade: {grade}");
             }
         }
     }
