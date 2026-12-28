@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Text;
 
 class Program
 {
@@ -97,7 +98,7 @@ class Program
             Console.WriteLine("Invalid answer key. Use the letters A to D only.");
         }
 
-
+        // Convert exam times to UTC
         DateTime examStartUtc =
             TimeZoneInfo.ConvertTimeToUtc(examStartGermany, germanyTimeZone);
 
@@ -109,6 +110,85 @@ class Program
         DateTime loginOpensUtc = examStartUtc.AddMinutes(-30);
         DateTime loginClosesUtc = examStartUtc.AddMinutes(15);
 
+        // Get and clean the candidate name
+        string candidateName;
+
+        while (true)
+        {
+            Console.Write("Candidate name: ");
+            string enteredName = Console.ReadLine()!.Trim();
+
+            bool isValidName = true;
+
+            foreach (char character in enteredName)
+            {
+                if (!char.IsLetter(character) && character != ' ')
+                {
+                    isValidName = false;
+                    break;
+                }
+            }
+
+            string[] nameParts = enteredName.Split(
+                ' ', StringSplitOptions.RemoveEmptyEntries);
+
+            if (!isValidName || nameParts.Length < 2)
+            {
+                Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+                continue;
+            }
+
+            StringBuilder nameBuilder = new StringBuilder();
+
+            foreach (string word in nameParts)
+            {
+                if (nameBuilder.Length > 0)
+                    nameBuilder.Append(' ');
+
+                nameBuilder.Append(char.ToUpperInvariant(word[0]));
+                nameBuilder.Append(word.Substring(1).ToLowerInvariant());
+            }
+
+            candidateName = nameBuilder.ToString();
+            break;
+        }
+
+        // Get the candidate location
+        int location;
+
+        while (true)
+        {
+            Console.Write("Location (1 Germany, 2 Egypt, 3 UAE, 4 New York): ");
+
+            if (int.TryParse(Console.ReadLine(), out location)
+                && location >= 1 && location <= 4)
+                break;
+
+            Console.WriteLine("Invalid location. Enter a number from 1 to 4.");
+        }
+
+        // Select the candidate time zone
+        string timeZoneId = location switch
+        {
+            1 => "Europe/Berlin",
+            2 => "Africa/Cairo",
+            3 => "Asia/Dubai",
+            4 => "America/New_York",
+            _ => ""
+        };
+
+        TimeZoneInfo candidateTimeZone =
+            TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+
+        // Convert exam times to the candidate's local time
+        DateTimeOffset candidateStart = TimeZoneInfo.ConvertTime(
+            new DateTimeOffset(examStartUtc, TimeSpan.Zero),
+            candidateTimeZone);
+
+        DateTimeOffset candidateEnd = TimeZoneInfo.ConvertTime(
+            new DateTimeOffset(examEndUtc, TimeSpan.Zero),
+            candidateTimeZone);
+
         Console.WriteLine();
         Console.WriteLine($"Exam              : {examTitle}");
         Console.WriteLine(
@@ -119,5 +199,10 @@ class Program
             $"Login opens       : {loginOpensUtc:yyyy-MM-dd HH:mm} UTC");
         Console.WriteLine(
             $"Login closes      : {loginClosesUtc:yyyy-MM-dd HH:mm} UTC");
+
+        // Display candidate details and local exam times
+        Console.WriteLine($"Candidate         : {candidateName}");
+        Console.WriteLine($"Local exam start  : {candidateStart:yyyy-MM-dd HH:mm zzz}");
+        Console.WriteLine($"Local exam end    : {candidateEnd:yyyy-MM-dd HH:mm zzz}");
     }
 }
