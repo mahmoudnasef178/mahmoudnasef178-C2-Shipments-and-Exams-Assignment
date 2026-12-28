@@ -257,6 +257,8 @@ class Program
 
         // Task 13 - Check candidate login status
 
+        bool isLoginAccepted = false;
+
         if (candidateLoginUtc < loginOpensUtc)
         {
             Console.WriteLine("Rejected: too early");
@@ -265,11 +267,13 @@ class Program
         {
             Console.WriteLine("Accepted, wait 20 minutes");
             Console.WriteLine($"Available exam time: {duration} minutes");
+            isLoginAccepted = true;
         }
         else if (candidateLoginUtc == examStartUtc)
         {
             Console.WriteLine("Accepted on time");
             Console.WriteLine($"Available exam time: {duration} minutes");
+            isLoginAccepted = true;
         }
         else if (candidateLoginUtc <= loginClosesUtc
                  && candidateLoginUtc <= examEndUtc)
@@ -283,10 +287,105 @@ class Program
                 (examEndUtc - candidateLoginUtc).TotalMinutes);
 
             Console.WriteLine($"Available exam time: {availableMinutes} minutes");
+            isLoginAccepted = true;
         }
         else
         {
             Console.WriteLine("Rejected: too late");
+        }
+
+        // Task 14 - Check submission time and validate answers
+
+        if (isLoginAccepted)
+        {
+            DateTime candidateSubmissionLocal;
+
+            while (true)
+            {
+                Console.Write("Local submission time (yyyy-MM-dd HH:mm): ");
+                string submissionInput = Console.ReadLine()!.Trim();
+
+                if (!DateTime.TryParseExact(
+                        submissionInput,
+                        "yyyy-MM-dd HH:mm",
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.None,
+                        out candidateSubmissionLocal))
+                {
+                    Console.WriteLine("Invalid date or time.");
+                    continue;
+                }
+
+                candidateSubmissionLocal = DateTime.SpecifyKind(
+                    candidateSubmissionLocal, DateTimeKind.Unspecified);
+
+                if (candidateTimeZone.IsInvalidTime(candidateSubmissionLocal))
+                {
+                    Console.WriteLine("This time does not exist. Enter another time.");
+                    continue;
+                }
+
+                if (candidateTimeZone.IsAmbiguousTime(candidateSubmissionLocal))
+                {
+                    Console.WriteLine("This time happens twice. Enter another time.");
+                    continue;
+                }
+
+                break;
+            }
+
+            // Task 14 - Convert submission time to UTC
+
+            DateTime candidateSubmissionUtc =
+                TimeZoneInfo.ConvertTimeToUtc(
+                    candidateSubmissionLocal, candidateTimeZone);
+
+            DateTime candidateActualStartUtc =
+                candidateLoginUtc > examStartUtc
+                    ? candidateLoginUtc
+                    : examStartUtc;
+
+            if (candidateSubmissionUtc < candidateActualStartUtc
+                || candidateSubmissionUtc > examEndUtc)
+            {
+                Console.WriteLine(
+                    "Submission rejected: outside the allowed time");
+            }
+            else
+            {
+                // Task 14 - Get and validate candidate answers
+
+                string candidateAnswers;
+
+                while (true)
+                {
+                    Console.Write("Answers (A-D, - for blank): ");
+                    candidateAnswers = Console.ReadLine()!
+                        .Replace(" ", "")
+                        .ToUpperInvariant();
+
+                    bool isValidAnswers = true;
+
+                    foreach (char answer in candidateAnswers)
+                    {
+                        if ((answer < 'A' || answer > 'D') && answer != '-')
+                        {
+                            isValidAnswers = false;
+                            break;
+                        }
+                    }
+
+                    if (!isValidAnswers
+                        || candidateAnswers.Length != answerKey.Length)
+                    {
+                        Console.WriteLine(
+                            "Invalid answers. Use A to D, or - for a blank.");
+                        continue;
+                    }
+
+                    break;
+                }
+            }
         }
     }
 }
