@@ -73,6 +73,31 @@ class Program
             Console.WriteLine("Invalid duration.");
         }
 
+        string answerKey;
+
+        while (true)
+        {
+            Console.Write("Answer key: ");
+            answerKey = Console.ReadLine()!.Replace(" ", "").ToUpperInvariant();
+
+            bool isValid = answerKey.Length > 0;
+
+            foreach (char answer in answerKey)
+            {
+                if (answer < 'A' || answer > 'D')
+                {
+                    isValid = false;
+                    break;
+                }
+            }
+
+            if (isValid)
+                break;
+
+            Console.WriteLine("Invalid answer key. Use the letters A to D only.");
+        }
+
+
         DateTime examStartUtc =
             TimeZoneInfo.ConvertTimeToUtc(examStartGermany, germanyTimeZone);
 
