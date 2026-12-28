@@ -98,7 +98,8 @@ class Program
             Console.WriteLine("Invalid answer key. Use the letters A to D only.");
         }
 
-        // Convert exam times to UTC
+        // Task 10 - Convert exam times to UTC
+
         DateTime examStartUtc =
             TimeZoneInfo.ConvertTimeToUtc(examStartGermany, germanyTimeZone);
 
@@ -110,7 +111,8 @@ class Program
         DateTime loginOpensUtc = examStartUtc.AddMinutes(-30);
         DateTime loginClosesUtc = examStartUtc.AddMinutes(15);
 
-        // Get and clean the candidate name
+        // Task 12 - Get and clean the candidate name
+
         string candidateName;
 
         while (true)
@@ -153,7 +155,8 @@ class Program
             break;
         }
 
-        // Get the candidate location
+        // Task 12 - Get the candidate location
+
         int location;
 
         while (true)
@@ -167,7 +170,8 @@ class Program
             Console.WriteLine("Invalid location. Enter a number from 1 to 4.");
         }
 
-        // Select the candidate time zone
+        // Task 12 - Select the candidate time zone
+
         string timeZoneId = location switch
         {
             1 => "Europe/Berlin",
@@ -180,7 +184,8 @@ class Program
         TimeZoneInfo candidateTimeZone =
             TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
 
-        // Convert exam times to the candidate's local time
+        // Task 12 - Convert exam times to the candidate's local time
+
         DateTimeOffset candidateStart = TimeZoneInfo.ConvertTime(
             new DateTimeOffset(examStartUtc, TimeSpan.Zero),
             candidateTimeZone);
@@ -200,9 +205,88 @@ class Program
         Console.WriteLine(
             $"Login closes      : {loginClosesUtc:yyyy-MM-dd HH:mm} UTC");
 
-        // Display candidate details and local exam times
+        // Task 12 - Display candidate details and local exam times
+
         Console.WriteLine($"Candidate         : {candidateName}");
         Console.WriteLine($"Local exam start  : {candidateStart:yyyy-MM-dd HH:mm zzz}");
         Console.WriteLine($"Local exam end    : {candidateEnd:yyyy-MM-dd HH:mm zzz}");
+
+        // Task 13 - Get candidate login time
+
+        DateTime candidateLoginLocal;
+
+        while (true)
+        {
+            Console.Write("Local login time (yyyy-MM-dd HH:mm): ");
+            string loginInput = Console.ReadLine()!.Trim();
+
+            if (!DateTime.TryParseExact(
+                    loginInput,
+                    "yyyy-MM-dd HH:mm",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out candidateLoginLocal))
+            {
+                Console.WriteLine("Invalid date or time.");
+                continue;
+            }
+
+            candidateLoginLocal = DateTime.SpecifyKind(
+                candidateLoginLocal, DateTimeKind.Unspecified);
+
+            if (candidateTimeZone.IsInvalidTime(candidateLoginLocal))
+            {
+                Console.WriteLine("This time does not exist. Enter another time.");
+                continue;
+            }
+
+            if (candidateTimeZone.IsAmbiguousTime(candidateLoginLocal))
+            {
+                Console.WriteLine("This time happens twice. Enter another time.");
+                continue;
+            }
+
+            break;
+        }
+
+        // Task 13 - Convert candidate login time to UTC
+
+        DateTime candidateLoginUtc =
+            TimeZoneInfo.ConvertTimeToUtc(
+                candidateLoginLocal, candidateTimeZone);
+
+        // Task 13 - Check candidate login status
+
+        if (candidateLoginUtc < loginOpensUtc)
+        {
+            Console.WriteLine("Rejected: too early");
+        }
+        else if (candidateLoginUtc < examStartUtc)
+        {
+            Console.WriteLine("Accepted, wait 20 minutes");
+            Console.WriteLine($"Available exam time: {duration} minutes");
+        }
+        else if (candidateLoginUtc == examStartUtc)
+        {
+            Console.WriteLine("Accepted on time");
+            Console.WriteLine($"Available exam time: {duration} minutes");
+        }
+        else if (candidateLoginUtc <= loginClosesUtc
+                 && candidateLoginUtc <= examEndUtc)
+        {
+            int lateMinutes = (int)(
+                candidateLoginUtc - examStartUtc).TotalMinutes;
+
+            Console.WriteLine($"Accepted late by {lateMinutes} minutes");
+
+            int availableMinutes = (int)(
+                (examEndUtc - candidateLoginUtc).TotalMinutes);
+
+            Console.WriteLine($"Available exam time: {availableMinutes} minutes");
+        }
+        else
+        {
+            Console.WriteLine("Rejected: too late");
+        }
     }
 }
