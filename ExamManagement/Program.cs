@@ -441,9 +441,61 @@ class Program
                 else
                     grade = "Fail";
 
-                Console.WriteLine($"Marking: {marking}");
-                Console.WriteLine($"Score: {score:F2}%");
-                Console.WriteLine($"Grade: {grade}");
+                // Task 16 - Build and print exam result
+
+                string candidateLocation = location switch
+                {
+                    1 => "Germany",
+                    2 => "Egypt",
+                    3 => "UAE",
+                    4 => "New York",
+                    _ => ""
+                };
+
+                int usedMinutes = (int)(
+                    candidateSubmissionUtc - candidateActualStartUtc).TotalMinutes;
+
+                StringBuilder resultBuilder = new StringBuilder();
+
+                resultBuilder.AppendLine("========================================");
+                resultBuilder.AppendLine("                EXAM RESULT");
+                resultBuilder.AppendLine("========================================");
+
+                resultBuilder.Append("Candidate".PadRight(15)).Append(": ")
+                    .AppendLine(candidateName);
+
+                resultBuilder.Append("Exam".PadRight(15)).Append(": ")
+                    .AppendLine(examTitle);
+
+                resultBuilder.Append("Location".PadRight(15)).Append(": ")
+                    .AppendLine(candidateLocation);
+
+                resultBuilder.Append("Used time".PadRight(15)).Append(": ")
+                    .Append(usedMinutes).AppendLine(" minutes");
+
+                resultBuilder.Append("Answer key".PadRight(15)).Append(": ")
+                    .AppendLine(answerKey);
+
+                resultBuilder.Append("Your answers".PadRight(15)).Append(": ")
+                    .AppendLine(candidateAnswers);
+
+                resultBuilder.Append("Marking".PadRight(15)).Append(": ")
+                    .AppendLine(marking);
+
+                resultBuilder.Append("Correct".PadRight(15)).Append(": ")
+                    .Append(correctAnswers).Append(" of ")
+                    .AppendLine(answerKey.Length.ToString());
+
+                resultBuilder.Append("Score".PadRight(15)).Append(": ")
+                    .Append(score.ToString("F2"))
+                    .AppendLine("%");
+
+                resultBuilder.Append("Grade".PadRight(15)).Append(": ")
+                    .AppendLine(grade);
+
+                resultBuilder.AppendLine("========================================");
+
+                Console.WriteLine(resultBuilder.ToString());
             }
         }
     }
