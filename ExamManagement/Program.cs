@@ -111,6 +111,10 @@ class Program
         DateTime loginOpensUtc = examStartUtc.AddMinutes(-30);
         DateTime loginClosesUtc = examStartUtc.AddMinutes(15);
 
+        // Task 17 - Initialize certificate counter
+
+        int certificateCounter = 1;
+
         // Task 12 - Get and clean the candidate name
 
         string candidateName;
@@ -399,7 +403,6 @@ class Program
                     break;
                 }
 
-
                 // Task 15 - Mark answers and calculate score
 
                 int correctAnswers = 0;
@@ -496,6 +499,58 @@ class Program
                 resultBuilder.AppendLine("========================================");
 
                 Console.WriteLine(resultBuilder.ToString());
+
+                // Task 17 - Generate certificate for successful candidates
+
+                if (score >= 60)
+                {
+                    DateTime certificateDate =
+                        TimeZoneInfo.ConvertTimeFromUtc(
+                            candidateSubmissionUtc, germanyTimeZone);
+
+                    DateTime certificateExpiryDate =
+                        certificateDate.AddYears(2);
+
+                    int firstSpaceIndex = candidateName.IndexOf(' ');
+                    int lastSpaceIndex = candidateName.LastIndexOf(' ');
+
+                    string initials =
+                        $"{candidateName[0]}{candidateName[lastSpaceIndex + 1]}";
+
+                    string certificateNumber =
+                        $"CERT-{certificateDate:yyyyMMdd}-{initials}-{certificateCounter.ToString("D4")}";
+
+                    StringBuilder certificateBuilder = new StringBuilder();
+
+                    certificateBuilder.AppendLine("Certificate {NUMBER}");
+                    certificateBuilder.AppendLine(
+                        "This certifies that {NAME} passed {EXAM}");
+                    certificateBuilder.Append(
+                        "with grade {GRADE} on {DATE}. Valid until {EXPIRY}.");
+
+                    certificateBuilder.Replace(
+                        "{NUMBER}", certificateNumber);
+
+                    certificateBuilder.Replace(
+                        "{NAME}", candidateName);
+
+                    certificateBuilder.Replace(
+                        "{EXAM}", examTitle);
+
+                    certificateBuilder.Replace(
+                        "{GRADE}", grade);
+
+                    certificateBuilder.Replace(
+                        "{DATE}", certificateDate.ToString("yyyy-MM-dd"));
+
+                    certificateBuilder.Replace(
+                        "{EXPIRY}", certificateExpiryDate.ToString("yyyy-MM-dd"));
+
+                    Console.WriteLine();
+                    Console.WriteLine(certificateBuilder.ToString());
+
+                    certificateCounter++;
+                }
             }
         }
     }
